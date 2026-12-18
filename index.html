@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ro"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101827"><link rel="manifest" href="manifest.json">
+<title>GTA VII — New York | Ianis</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#101827;color:white;font-family:Arial,sans-serif}
+#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+.panel{background:#101827cc;border:1px solid #ffffff44;border-radius:12px;padding:10px 13px}
+#brand{position:absolute;top:12px;left:12px;font-weight:900;font-size:18px}#brand small{display:block;color:#8ee7ff;font-size:11px;margin-top:3px}
+#stats{position:absolute;right:12px;top:12px;text-align:right;font-size:13px}
+#mission{position:absolute;top:85px;left:12px;font-size:13px;max-width:245px}
+#help{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px}
+#touch{display:none;position:fixed;inset:0;pointer-events:none}
+.pad{position:absolute;pointer-events:auto;touch-action:none;border:1px solid #ffffff88;border-radius:50%;background:#17263bcc;color:white;width:60px;height:60px;font-size:22px}
+#up{left:82px;bottom:92px}#down{left:82px;bottom:22px}#left{left:14px;bottom:22px}#right{left:150px;bottom:22px}
+#action{right:18px;bottom:26px;width:78px;height:78px;font-size:12px;font-weight:bold}#jump{right:108px;bottom:33px;font-size:12px}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:#07111dee;z-index:5}
+.card{width:min(90vw,430px);padding:26px;text-align:center;border:1px solid #ffffff44;border-radius:20px;background:#142238}
+h1{margin:0;font-size:34px}h1 span{color:#8ee7ff}p{color:#c4d2e3;line-height:1.45}
+button.main{border:0;border-radius:12px;padding:13px 25px;background:#00a9d6;color:#00121b;font-size:16px;font-weight:800}
+@media(pointer:coarse){#touch{display:block}#help{bottom:165px;white-space:normal;text-align:center;width:90%}}
+</style></head><body>
+<div id="game"></div><div id="hud">
+<div id="brand" class="panel">GTA VII <small>NEW YORK • CREATOR: IANIS</small></div>
+<div id="stats" class="panel">❤️ Energie: 100<br>💵 Bani: $500<br>🚗 Pe jos</div>
+<div id="mission" class="panel">MISIUNE 1<br>Găsește cercul verde și explorează orașul.</div>
+<div id="help" class="panel">WASD / săgeți: mișcare • E: intră/ieși din mașină • SPACE: salt</div></div>
+<div id="touch">
+<button class="pad" id="up">▲</button><button class="pad" id="down">▼</button><button class="pad" id="left">◀</button><button class="pad" id="right">▶</button>
+<button class="pad" id="jump">SALT</button><button class="pad" id="action">INTRĂ<br>/ IEȘI</button></div>
+<div id="start"><div class="card"><h1><span>GTA VII</span></h1><div style="letter-spacing:3px;color:#8ee7ff">NEW YORK</div>
+<p>Explorează un mic oraș 3D, mergi pe jos și condu mașina albastră. Creat pentru Ianis.</p>
+<button class="main" id="play">JOACĂ</button>
+<p style="font-size:11px">Prototip independent, neoficial; nu este un joc Rockstar Games.</p></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+<script>
+(()=>{
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc7df);scene.fog=new THREE.Fog(0x9bc7df,100,260);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.getElementById('game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xddeeff,0x35404b,2));const sun=new THREE.DirectionalLight(0xffffff,2);sun.position.set(-40,80,30);sun.castShadow=true;scene.add(sun);
+const material=c=>new THREE.MeshStandardMaterial({color:c,roughness:.85});
+function box(w,h,d,x,y,z,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),material(0x566b59));ground.rotation.x=-Math.PI/2;ground.position.y=-.12;scene.add(ground);
+box(24,.08,500,0,0,0,material(0x252a30));box(500,.08,24,0,.01,0,material(0x252a30));
+for(let i=-230;i<240;i+=18){box(.2,.03,7,0,.06,i,material(0xf4e7a0));box(7,.03,.2,i,.06,0,material(0xf4e7a0))}
+const palette=[0x687d91,0x9b9da5,0xb4a58c,0x4c667b,0x777f88].map(material);
+for(let x=-190;x<=190;x+=22)for(let z=-190;z<=190;z+=22){if(Math.abs(x)<20||Math.abs(z)<20)continue;let h=12+Math.random()*38;box(10+Math.random()*5,h,10+Math.random()*5,x,h/2,z,palette[Math.floor(Math.random()*palette.length)])}
+const car=new THREE.Group();scene.add(car);const blue=material(0x087dbb),dark=material(0x10151c);
+const body=new THREE.Mesh(new THREE.BoxGeometry(2.4,.75,4.2),blue);body.position.y=.8;car.add(body);
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.8,.8,2),material(0x8ac7df));cabin.position.set(0,1.48,-.1);car.add(cabin);
+for(let x of [-1.25,1.25])for(let z of [-1.35,1.35]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.25,16),dark);w.rotation.z=Math.PI/2;w.position.set(x,.43,z);car.add(w)}
+car.position.set(8,0,12);
+const player=new THREE.Group();scene.add(player);const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.85,4,8),material(0x2454b5));torso.position.y=1;player.add(torso);const head=new THREE.Mesh(new THREE.SphereGeometry(.32,16,12),material(0xe4b58d));head.position.y=1.8;player.add(head);player.position.set(0,0,5);
+const marker=new THREE.Mesh(new THREE.TorusGeometry(2,.18,8,32),material(0x00e5a0));marker.rotation.x=Math.PI/2;marker.position.set(-12,.25,-18);scene.add(marker);
+const keys={};let inCar=false,speed=0,heading=0,done=false,vy=0,onGround=true;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')toggleCar();if(e.code==='Space')jump()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+function bind(id,key){const el=document.getElementById(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>keys[key]=false))}
+bind('up','w');bind('down','s');bind('left','a');bind('right','d');
+function toggleCar(){if(!inCar&&player.position.distanceTo(car.position)<4){inCar=true;player.visible=false}else if(inCar){inCar=false;player.visible=true;player.position.copy(car.position).add(new THREE.Vector3(3,0,0))}}
+function jump(){if(!inCar&&onGround){vy=.19;onGround=false}}
+document.getElementById('action').onclick=toggleCar;document.getElementById('jump').onclick=jump;
+function update(){const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),t=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
+if(inCar){heading-=t*.045;speed=Math.max(-.22,Math.min(.48,(speed+f*.012)*.985));car.rotation.y=heading;car.position.x+=Math.sin(heading)*speed;car.position.z+=Math.cos(heading)*speed}
+else{const v=new THREE.Vector3(t*.12,0,-f*.12);v.applyAxisAngle(new THREE.Vector3(0,1,0),player.rotation.y);player.position.add(v);if(v.length()>.001)player.rotation.y=Math.atan2(v.x,v.z);player.position.y+=vy;vy-=.009;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true}}
+const target=inCar?car.position:player.position;camera.position.lerp(new THREE.Vector3(target.x+Math.sin(heading)*13,target.y+9,target.z+Math.cos(heading)*13),.08);camera.lookAt(target.x,target.y+1,target.z);
+if(!done&&target.distanceTo(marker.position)<4){done=true;document.getElementById('mission').innerHTML='MISIUNE COMPLETĂ!<br>Ai găsit punctul de întâlnire. Explorează orașul!'}
+document.getElementById('stats').innerHTML='❤️ Energie: 100<br>💵 Bani: $500<br>🚗 '+(inCar?'Mașină albastră':'Pe jos')}
+function loop(){requestAnimationFrame(loop);update();renderer.render(scene,camera)}loop();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+document.getElementById('play').onclick=()=>document.getElementById('start').style.display='none';
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script></body></html>
